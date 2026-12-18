@@ -830,13 +830,6 @@
 
     const scaleBump = createScaleBumpTexture();
     const bodyGeo = new THREE.BoxGeometry(0.84, 0.84, 0.84);
-    const headGeo = new THREE.BoxGeometry(0.94, 0.94, 0.94);
-    const eyeGeo = new THREE.SphereGeometry(0.115, 10, 10);
-    const eyeMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-    const pupilGeo = new THREE.SphereGeometry(0.062, 8, 8);
-    const pupilMat = new THREE.MeshBasicMaterial({ color: 0x050811 });
-    const tongueGeo = new THREE.BoxGeometry(0.16, 0.03, 0.38);
-    const tongueMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e });
 
     let snake = [];
     let prevSnake = [];
@@ -847,7 +840,7 @@
 
     const toWorld = (x, z, y = 0.5) => new THREE.Vector3(x - HALF + 0.5, y, z - HALF + 0.5);
 
-function buildVoxelHead(baseMat) {
+    function buildVoxelHead(baseMat) {
       const head = new THREE.Group();
 
       // Cráneo trasero más ancho (silueta triangular de serpiente)
@@ -918,6 +911,57 @@ function buildVoxelHead(baseMat) {
       return { head, tongueGroup };
     }
 
+    function syncSnakeMeshes() {
+      while (segMeshes.length < snake.length) {
+        const i = segMeshes.length;
+        const mat = new THREE.MeshStandardMaterial({
+          bumpMap: scaleBump,
+          bumpScale: 0.055,
+          roughness: 0.32,
+          metalness: 0.28,
+          emissiveIntensity: 0.35,
+        });
+
+        let obj;
+        if (i === 0) {
+          const built = buildVoxelHead(mat);
+          obj = built.head;
+          obj.userData.mat = mat;
+          tongueMesh = built.tongueGroup;
+        } else {
+          obj = new THREE.Mesh(bodyGeo, mat);
+          obj.castShadow = true;
+          obj.receiveShadow = true;
+          obj.userData.mat = mat;
+        }
+
+        snakeGroup.add(obj);
+        segMeshes.push(obj);
+      }
+
+      while (segMeshes.length > snake.length) {
+        const m = segMeshes.pop();
+        snakeGroup.remove(m);
+        if (m.userData.mat) m.userData.mat.dispose();
+      }
+
+      segMeshes.forEach((m, i) => {
+        const ratio = i / Math.max(snake.length - 1, 1);
+        const c = new THREE.Color().setHSL(0.38 + ratio * 0.14, 0.86, Math.max(0.32, 0.56 - ratio * 0.18));
+        const mat = m.userData.mat;
+        if (mat) {
+          mat.color.copy(c);
+          mat.emissive.copy(c).multiplyScalar(0.32);
+        }
+        if (i > 0) {
+          const s = Math.max(0.76, 1 - ratio * 0.18);
+          m.scale.setScalar(s);
+        } else {
+          m.scale.setScalar(1);
+        }
+      });
+    }
+
     /* =========================================================
        9. COMIDA 3D: MANZANA CUADRADA ESTILO VÓXEL
        ========================================================= */
@@ -941,7 +985,7 @@ function buildVoxelHead(baseMat) {
 
     const food = { x: 0, z: 0 };
 
-function buildVoxelApple() {
+    function buildVoxelApple() {
       const apple = new THREE.Group();
       const v = 0.115; // Tamaño de cada cubito vóxel
       const geo = new THREE.BoxGeometry(v, v, v);
@@ -1592,6 +1636,7 @@ function buildVoxelApple() {
       foodRing.rotation.z = now * 0.0028;
       foodRing.scale.setScalar(1 + Math.sin(now * 0.006) * 0.12);
       stars.rotation.y = now * 0.00004;
+
       // Luz y color neón dinámico en el borde superior de las paredes
       const wallHue = (now * 0.00006) % 1;
       const wallColor = new THREE.Color().setHSL(wallHue, 0.92, 0.58);
