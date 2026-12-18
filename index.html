@@ -3,19 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Snake 3D Pro — GLB + Guardado</title>
+  <title>Snake 3D Pro</title>
 
   <!-- Tipografía moderna Space Grotesk -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" />
 
-  <!-- Three.js + GLTFLoader vía CDN confiable (ES Modules + importmap) -->
+  <!-- Three.js vía CDN confiable (ES Modules + importmap) -->
   <script type="importmap">
     {
       "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
       }
     }
   </script>
@@ -79,7 +78,7 @@
       left: 0;
       right: 0;
       display: flex;
-      justify-content: space-between;
+      justify-content: flex-start;
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
@@ -109,14 +108,6 @@
     .pill span {
       color: #22d3ee;
       font-weight: 700;
-    }
-
-    .pill.model-badge span {
-      color: #4ade80;
-      max-width: 150px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
     }
 
     /* ---------- Barra de controles externa (debajo del lienzo) ---------- */
@@ -161,12 +152,6 @@
       background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(34, 211, 238, 0.25));
       border-color: rgba(52, 211, 153, 0.6);
       color: #a7f3d0;
-    }
-
-    .tbar-btn.warning {
-      background: rgba(245, 158, 11, 0.15);
-      border-color: rgba(251, 191, 36, 0.55);
-      color: #fde68a;
     }
 
     .tbar-btn:disabled {
@@ -330,7 +315,7 @@
       color: #22d3ee;
     }
 
-    /* ---------- Notificación flotante (reemplazo de alert) ---------- */
+    /* ---------- Notificación flotante ---------- */
     #toast {
       position: absolute;
       bottom: 18px;
@@ -360,25 +345,6 @@
     #toast.error {
       border-color: rgba(248, 113, 113, 0.7);
       color: #fee2e2;
-    }
-
-    /* ---------- Overlay de arrastrar y soltar .glb ---------- */
-    #drop-overlay {
-      position: absolute;
-      inset: 14px;
-      border: 3px dashed #34d399;
-      border-radius: 18px;
-      background: rgba(6, 78, 59, 0.45);
-      backdrop-filter: blur(4px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      z-index: 40;
-      pointer-events: none;
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: #ecfdf5;
     }
 
     /* ---------- Controles táctiles (móviles/tablets) ---------- */
@@ -445,9 +411,6 @@
         <div class="pill glass">Longitud <span id="length">4</span></div>
         <div class="pill glass">Récord <span id="high-score">0</span></div>
       </div>
-      <div class="hud-group">
-        <div class="pill glass model-badge">Modelo <span id="model-status">Manzana PBR</span></div>
-      </div>
     </header>
 
     <!-- Menú principal -->
@@ -455,8 +418,7 @@
       <div class="panel glass">
         <h1 class="title">SNAKE 3D PRO</h1>
         <p class="subtitle">
-          Texturas PBR procedurales, soporte real para modelos <b>.glb</b> con
-          <b>GLTFLoader</b> y guardado completo de partida en tu navegador.
+          Estilo vóxel 3D con guardado automático de partida en tu navegador.
         </p>
 
         <!-- Tarjeta visible solo si existe una partida guardada en localStorage -->
@@ -473,8 +435,7 @@
 
         <p class="controls-hint">
           Mover: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, Flechas o deslizar<br />
-          Cámara: <kbd>C</kbd> · Pausa: <kbd>P</kbd> / <kbd>Esc</kbd> · Sonido: <kbd>M</kbd><br />
-          Tip: arrastra cualquier archivo <b>.glb</b> sobre la pantalla para cambiar la fruta
+          Cámara: <kbd>C</kbd> · Pausa: <kbd>P</kbd> / <kbd>Esc</kbd> · Sonido: <kbd>M</kbd>
         </p>
       </div>
     </section>
@@ -516,31 +477,20 @@
       <button class="tbtn" data-dir="down" style="grid-area: 3 / 2;" aria-label="Abajo">▼</button>
     </div>
 
-    <!-- Indicador de arrastrar y soltar .glb -->
-    <div id="drop-overlay" class="hidden">
-      Suelta tu modelo .glb o .gltf aquí para cargarlo en 3D
-    </div>
-
     <!-- Mensaje flotante (toast) -->
     <div id="toast" role="status" aria-live="polite"></div>
   </div>
-
-  <!-- Input oculto para cargar un archivo .glb/.gltf desde el PC -->
-  <input id="glb-file-input" type="file" accept=".glb,.gltf" class="hidden" />
 
   <!-- Barra de herramientas externa -->
   <footer class="toolbar">
     <button id="save-exit-btn" class="tbar-btn accent" disabled title="Guardar progreso exacto y volver al menú">Guardar y Salir</button>
     <button id="pause-btn" class="tbar-btn" disabled title="Pausar (P / Esc)">Pausa (P)</button>
-    <button id="load-glb-btn" class="tbar-btn warning" title="Elegir un archivo .glb o .gltf de tu PC">Cargar .glb</button>
-    <button id="reset-model-btn" class="tbar-btn hidden" title="Volver a la manzana PBR procedural">Usar manzana PBR</button>
     <button id="cam-btn" class="tbar-btn" title="Cambiar ángulo de cámara (C)">Vista: Isométrica</button>
     <button id="sound-btn" class="tbar-btn" title="Silenciar o activar audio (M)">Sonido: ON</button>
   </footer>
 
   <script type="module">
     import * as THREE from 'three';
-    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
     /* =========================================================
        1. CONFIGURACIÓN GLOBAL Y CLAVES DE GUARDADO
@@ -553,9 +503,6 @@
     const HIGH_SCORE_KEY = 'snake3d_pro_highscore';
     const SAVE_STATE_KEY = 'snake3d_pro_save';
 
-    // Ruta opcional por si guardas un modelo gratuito en D:\GAMES\snake3d\models\apple.glb
-    const DEFAULT_GLB_PATH = './models/apple.glb';
-
     /* =========================================================
        2. REFERENCIAS AL DOM
        ========================================================= */
@@ -564,7 +511,6 @@
       score: document.getElementById('score'),
       length: document.getElementById('length'),
       high: document.getElementById('high-score'),
-      modelStatus: document.getElementById('model-status'),
       menu: document.getElementById('menu'),
       saveCard: document.getElementById('save-card'),
       saveCardDetails: document.getElementById('save-card-details'),
@@ -584,17 +530,13 @@
       overMenuBtn: document.getElementById('over-menu-btn'),
       saveExitBtn: document.getElementById('save-exit-btn'),
       pauseBtn: document.getElementById('pause-btn'),
-      loadGlbBtn: document.getElementById('load-glb-btn'),
-      resetModelBtn: document.getElementById('reset-model-btn'),
-      glbInput: document.getElementById('glb-file-input'),
       camBtn: document.getElementById('cam-btn'),
       soundBtn: document.getElementById('sound-btn'),
-      dropOverlay: document.getElementById('drop-overlay'),
       toast: document.getElementById('toast'),
     };
 
     /* =========================================================
-       3. NOTIFICACIONES TOAST (SIN alert() NI confirm())
+       3. NOTIFICACIONES TOAST
        ========================================================= */
     let toastTimer = null;
     function showToast(msg, isError = false, duration = 2800) {
@@ -622,9 +564,7 @@
         if (audioCtx && audioCtx.state === 'suspended') {
           audioCtx.resume().catch(() => {});
         }
-      } catch (err) {
-        // Silencioso si el navegador restringe Web Audio
-      }
+      } catch (err) {}
     }
 
     function playTone(freq, type, duration, vol = 0.08, slideFreq = null, delay = 0) {
@@ -644,9 +584,7 @@
         gain.connect(audioCtx.destination);
         osc.start(start);
         osc.stop(start + duration + 0.01);
-      } catch (err) {
-        // Ignorar fallo puntual de audio
-      }
+      } catch (err) {}
     }
 
     const sfx = {
@@ -661,10 +599,6 @@
         playTone(440, 'triangle', 0.09, 0.08, null, 0);
         playTone(659.25, 'triangle', 0.14, 0.09, null, 0.08);
       },
-      glbOk: () => {
-        playTone(587.33, 'sine', 0.1, 0.08, null, 0);
-        playTone(880, 'sine', 0.18, 0.09, null, 0.09);
-      },
       win: () => {
         [523.25, 659.25, 783.99, 1046.5].forEach((n, idx) => {
           playTone(n, 'triangle', 0.22, 0.1, null, idx * 0.1);
@@ -673,7 +607,7 @@
     };
 
     /* =========================================================
-       5. TEXTURAS PBR PROCEDURALES (CANVASTEXTURE)
+       5. TEXTURAS PBR PROCEDURALES
        ========================================================= */
     function createBoardTextures() {
       const size = 512;
@@ -685,13 +619,11 @@
       bumpCanvas.width = bumpCanvas.height = size;
       const bg = bumpCanvas.getContext('2d');
 
-      // Base pizarra oscura
       cg.fillStyle = '#0c1428';
       cg.fillRect(0, 0, size, size);
       bg.fillStyle = '#808080';
       bg.fillRect(0, 0, size, size);
 
-      // Baldosas de tablero (2x2 repetidas 10 veces para cubrir 20x20 celdas)
       const tile = size / 2;
       for (let ty = 0; ty < 2; ty++) {
         for (let tx = 0; tx < 2; tx++) {
@@ -699,12 +631,10 @@
           cg.fillStyle = isAlt ? '#101b33' : '#0b1426';
           cg.fillRect(tx * tile + 4, ty * tile + 4, tile - 8, tile - 8);
 
-          // Borde interior sutil
           cg.strokeStyle = 'rgba(56, 189, 248, 0.22)';
           cg.lineWidth = 3;
           cg.strokeRect(tx * tile + 3, ty * tile + 3, tile - 6, tile - 6);
 
-          // Micro-ruido para realismo superficial
           for (let i = 0; i < 420; i++) {
             const nx = tx * tile + Math.random() * tile;
             const ny = ty * tile + Math.random() * tile;
@@ -714,7 +644,6 @@
             bg.fillRect(nx, ny, 3, 3);
           }
 
-          // Relieve en junta de losetas
           bg.strokeStyle = '#252525';
           bg.lineWidth = 8;
           bg.strokeRect(tx * tile, ty * tile, tile, tile);
@@ -756,30 +685,6 @@
       return tex;
     }
 
-    function createAppleSkinTexture() {
-      const c = document.createElement('canvas');
-      c.width = c.height = 256;
-      const g = c.getContext('2d');
-      const grad = g.createLinearGradient(0, 0, 0, 256);
-      grad.addColorStop(0, '#ef4444');
-      grad.addColorStop(0.55, '#dc2626');
-      grad.addColorStop(0.88, '#b91c1c');
-      grad.addColorStop(1, '#84cc16');
-      g.fillStyle = grad;
-      g.fillRect(0, 0, 256, 256);
-
-      // Motitas típicas de manzana fresca
-      for (let i = 0; i < 180; i++) {
-        g.fillStyle = 'rgba(254, 240, 138, 0.25)';
-        g.beginPath();
-        g.arc(Math.random() * 256, Math.random() * 256, 1 + Math.random() * 1.6, 0, Math.PI * 2);
-        g.fill();
-      }
-      const tex = new THREE.CanvasTexture(c);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      return tex;
-    }
-
     /* =========================================================
        6. ESCENA THREE.JS, LUCES Y AMBIENTE
        ========================================================= */
@@ -808,7 +713,6 @@
       renderer.setSize(w, h);
     }
 
-    // Iluminación balanceada para que las texturas y modelos .glb se vean increíbles
     scene.add(new THREE.HemisphereLight(0xa5c4ff, 0x162038, 0.78));
     scene.add(new THREE.AmbientLight(0x8fa3ff, 0.42));
 
@@ -831,7 +735,6 @@
     violetRim.position.set(12, 7, 12);
     scene.add(violetRim);
 
-    // Polvo espacial / partículas ambientales sutiles
     const starGeo = new THREE.BufferGeometry();
     const starCoords = new Float32Array(180 * 3);
     for (let i = 0; i < 180; i++) {
@@ -911,7 +814,6 @@
     addWall(0.3, 1.35, GRID + 0.6, -HALF - 0.18, 0);
     addWall(0.3, 1.35, GRID + 0.6, HALF + 0.18, 0);
 
-    // Pilares en las 4 esquinas
     const pillarGeo = new THREE.BoxGeometry(0.65, 1.65, 0.65);
     [[-HALF - 0.22, -HALF - 0.22], [HALF + 0.22, -HALF - 0.22], [-HALF - 0.22, HALF + 0.22], [HALF + 0.22, HALF + 0.22]].forEach(([px, pz]) => {
       const p = new THREE.Mesh(pillarGeo, pillarMat);
@@ -984,7 +886,6 @@
         if (m.material) m.material.dispose();
       }
 
-      // Degradado de color esmeralda -> cian con ligera reducción hacia la cola
       segMeshes.forEach((m, i) => {
         const ratio = i / Math.max(snake.length - 1, 1);
         const c = new THREE.Color().setHSL(0.38 + ratio * 0.14, 0.86, Math.max(0.32, 0.56 - ratio * 0.18));
@@ -1000,7 +901,7 @@
     }
 
     /* =========================================================
-       9. COMIDA 3D: MANZANA PBR PROCEDURAL + GLTFLoader (.GLB)
+       9. COMIDA 3D: MANZANA CUADRADA ESTILO VÓXEL
        ========================================================= */
     const foodGroup = new THREE.Group();
     scene.add(foodGroup);
@@ -1021,170 +922,61 @@
     foodGroup.add(foodLight);
 
     const food = { x: 0, z: 0 };
-    const gltfLoader = new GLTFLoader();
-    let activeObjectUrl = null;
-    let isUsingCustomGlb = false;
 
-    // Construye una manzana 3D procedural realista con hoja y tallo como respaldo inmediato
-    function buildProceduralApple() {
+    function buildVoxelApple() {
       const apple = new THREE.Group();
 
-      // Perfil LatheGeometry para darle forma orgánica real de manzana (hendidura arriba/abajo)
-      const pts = [
-        new THREE.Vector2(0.01, -0.34),
-        new THREE.Vector2(0.18, -0.38),
-        new THREE.Vector2(0.36, -0.22),
-        new THREE.Vector2(0.41, 0.02),
-        new THREE.Vector2(0.36, 0.25),
-        new THREE.Vector2(0.17, 0.36),
-        new THREE.Vector2(0.02, 0.24),
-      ];
-      const bodyGeo = new THREE.LatheGeometry(pts, 24);
-      const bodyMat = new THREE.MeshStandardMaterial({
-        map: createAppleSkinTexture(),
-        roughness: 0.24,
-        metalness: 0.08,
+      const redMat = new THREE.MeshStandardMaterial({
+        color: 0xe62020,
         emissive: 0x3b0a12,
         emissiveIntensity: 0.35,
+        roughness: 0.25,
+        metalness: 0.05,
       });
-      const body = new THREE.Mesh(bodyGeo, bodyMat);
-      body.castShadow = true;
-      body.receiveShadow = true;
-      apple.add(body);
+      const stemMat = new THREE.MeshStandardMaterial({
+        color: 0x8b4513,
+        roughness: 0.6,
+      });
+      const leafMat = new THREE.MeshStandardMaterial({
+        color: 0x2ecc40,
+        emissive: 0x064e3b,
+        emissiveIntensity: 0.25,
+        roughness: 0.35,
+      });
 
-      const stem = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.032, 0.042, 0.24, 8),
-        new THREE.MeshStandardMaterial({ color: 0x6b3f1d, roughness: 0.85 })
-      );
-      stem.position.set(0, 0.36, 0);
-      stem.rotation.z = -0.18;
-      stem.castShadow = true;
-      apple.add(stem);
+      // Cuerpo escalonado estilo vóxel / pixel 3D
+      const layers = [
+        { size: [0.54, 0.14, 0.54], y: 0.22 },
+        { size: [0.76, 0.44, 0.76], y: 0.50 },
+        { size: [0.64, 0.14, 0.64], y: 0.78 },
+      ];
+      layers.forEach((l) => {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(...l.size), redMat);
+        mesh.position.y = l.y;
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        apple.add(mesh);
+      });
 
-      const leafGeo = new THREE.SphereGeometry(0.14, 10, 8);
-      leafGeo.scale(1.6, 0.28, 0.8);
-      const leaf = new THREE.Mesh(
-        leafGeo,
-        new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x064e3b, emissiveIntensity: 0.25, roughness: 0.45 })
-      );
-      leaf.position.set(0.15, 0.42, 0.02);
-      leaf.rotation.set(0.2, 0.3, 0.55);
-      leaf.castShadow = true;
-      apple.add(leaf);
+      // Tallo marrón en 2 cubos
+      const stem1 = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.18, 0.10), stemMat);
+      stem1.position.set(0.02, 0.90, 0);
+      stem1.castShadow = true;
+      const stem2 = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.10, 0.10), stemMat);
+      stem2.position.set(0.10, 1.00, 0);
+      stem2.castShadow = true;
+      apple.add(stem1, stem2);
 
-      // Elevar ligeramente para que flote sobre el anillo orbital
-      apple.position.y = 0.52;
+      // Hojita verde en 2 cubos
+      const leaf1 = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.10, 0.10), leafMat);
+      leaf1.position.set(-0.12, 0.92, 0);
+      leaf1.castShadow = true;
+      const leaf2 = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.10, 0.10), leafMat);
+      leaf2.position.set(-0.22, 0.99, 0);
+      leaf2.castShadow = true;
+      apple.add(leaf1, leaf2);
+
       return apple;
-    }
-
-    function clearFoodModel() {
-      while (foodModelHolder.children.length > 0) {
-        const child = foodModelHolder.children[0];
-        foodModelHolder.remove(child);
-        child.traverse((node) => {
-          if (node.isMesh) {
-            if (node.geometry) node.geometry.dispose();
-            const mats = Array.isArray(node.material) ? node.material : [node.material];
-            mats.forEach((m) => {
-              if (!m) return;
-              if (m.map) m.map.dispose();
-              if (m.bumpMap) m.bumpMap.dispose();
-              if (m.normalMap) m.normalMap.dispose();
-              if (m.roughnessMap) m.roughnessMap.dispose();
-              m.dispose();
-            });
-          }
-        });
-      }
-    }
-
-    function setProceduralApple(silent = true) {
-      clearFoodModel();
-      if (activeObjectUrl) {
-        URL.revokeObjectURL(activeObjectUrl);
-        activeObjectUrl = null;
-      }
-      foodModelHolder.add(buildProceduralApple());
-      isUsingCustomGlb = false;
-      el.modelStatus.textContent = 'Manzana PBR';
-      el.resetModelBtn.classList.add('hidden');
-      if (!silent) showToast('Modelo restablecido a Manzana PBR.');
-    }
-
-    // Carga y normaliza cualquier modelo .glb/.gltf (escala automática a 1.05 unidades)
-    function loadFoodGLB(url, label, isAutoAttempt = false) {
-      try {
-        gltfLoader.load(
-          url,
-          (gltf) => {
-            const root = gltf.scene;
-            if (!root) {
-              if (!isAutoAttempt) showToast('El archivo .glb está vacío.', true);
-              return;
-            }
-
-            // Activar sombras en todas las mallas del modelo importado
-            root.traverse((node) => {
-              if (node.isMesh) {
-                node.castShadow = true;
-                node.receiveShadow = true;
-              }
-            });
-
-            // Calcular caja envolvente para centrar y escalar automáticamente
-            root.updateMatrixWorld(true);
-            const box = new THREE.Box3().setFromObject(root);
-            const size = new THREE.Vector3();
-            const center = new THREE.Vector3();
-            box.getSize(size);
-            box.getCenter(center);
-
-            const maxDim = Math.max(size.x, size.y, size.z) || 1;
-            const scale = 1.08 / maxDim;
-            root.scale.setScalar(scale);
-
-            root.position.set(
-              -center.x * scale,
-              -box.min.y * scale + 0.14,
-              -center.z * scale
-            );
-
-            clearFoodModel();
-            foodModelHolder.add(root);
-            isUsingCustomGlb = true;
-            el.modelStatus.textContent = label;
-            el.resetModelBtn.classList.remove('hidden');
-
-            if (!isAutoAttempt) {
-              sfx.glbOk();
-              showToast(`Modelo 3D cargado: ${label}`);
-            }
-          },
-          undefined,
-          () => {
-            // Si el auto-intento ./models/apple.glb no existe aún, dejamos la manzana PBR en silencio
-            if (!isAutoAttempt) {
-              showToast('No se pudo leer el archivo .glb/.gltf.', true);
-            }
-          }
-        );
-      } catch (err) {
-        if (!isAutoAttempt) {
-          showToast('Error inesperado cargando el modelo 3D.', true);
-        }
-      }
-    }
-
-    function handleGlbFile(file) {
-      if (!file) return;
-      const lower = file.name.toLowerCase();
-      if (!lower.endsWith('.glb') && !lower.endsWith('.gltf')) {
-        showToast('Selecciona un archivo con extensión .glb o .gltf', true);
-        return;
-      }
-      if (activeObjectUrl) URL.revokeObjectURL(activeObjectUrl);
-      activeObjectUrl = URL.createObjectURL(file);
-      loadFoodGLB(activeObjectUrl, file.name, false);
     }
 
     function placeFood() {
@@ -1262,9 +1054,7 @@
     function saveHighScore(val) {
       try {
         localStorage.setItem(HIGH_SCORE_KEY, String(val));
-      } catch (err) {
-        // Ignorar si almacenamiento está lleno o desactivado
-      }
+      } catch (err) {}
     }
 
     function isValidCell(c) {
@@ -1336,9 +1126,7 @@
     function clearSavedGame() {
       try {
         localStorage.removeItem(SAVE_STATE_KEY);
-      } catch (err) {
-        // Ignorar
-      }
+      } catch (err) {}
     }
 
     function formatSaveTime(iso) {
@@ -1442,7 +1230,7 @@
       tickMs = Math.max(TICK_MIN, TICK_BASE - Math.floor(score / 40) * 7);
       sfx.eat();
       syncSnakeMeshes();
-      burst(toWorld(food.x, food.z, 0.55), isUsingCustomGlb ? 0x34d399 : 0xf43f5e, 28);
+      burst(toWorld(food.x, food.z, 0.55), 0xf43f5e, 28);
       placeFood();
       updateHud();
     }
@@ -1533,7 +1321,7 @@
     }
 
     /* =========================================================
-       13. FLUJO DE PANTALLAS (INICIAR / CONTINUAR / GUARDAR Y SALIR)
+       13. FLUJO DE PANTALLAS
        ========================================================= */
     function startNewGame() {
       unlockAudio();
@@ -1618,7 +1406,7 @@
     }
 
     /* =========================================================
-       14. CONTROLES (TECLADO, D-PAD TÁCTIL, SWIPE Y DRAG .GLB)
+       14. CONTROLES (TECLADO, D-PAD TÁCTIL Y SWIPE)
        ========================================================= */
     const keyMap = {
       ArrowUp: [0, -1], KeyW: [0, -1],
@@ -1647,7 +1435,6 @@
       }
     });
 
-    // D-pad táctil
     const touchMap = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
     document.querySelectorAll('.tbtn').forEach((btn) => {
       btn.addEventListener('pointerdown', (e) => {
@@ -1658,7 +1445,6 @@
       });
     });
 
-    // Gestos swipe en el lienzo para móviles
     let touchStartX = 0;
     let touchStartY = 0;
     el.wrap.addEventListener('touchstart', (e) => {
@@ -1677,7 +1463,6 @@
       else queueDir(0, dy > 0 ? 1 : -1);
     }, { passive: true });
 
-    // Eventos de botones UI
     el.playBtn.addEventListener('click', startNewGame);
     el.continueBtn.addEventListener('click', continueSavedGame);
     el.deleteSaveBtn.addEventListener('click', () => {
@@ -1695,38 +1480,6 @@
     el.overMenuBtn.addEventListener('click', returnToMenu);
     el.camBtn.addEventListener('click', toggleCamera);
     el.soundBtn.addEventListener('click', toggleSound);
-
-    // Selector y Drag & Drop de archivos .glb / .gltf
-    el.loadGlbBtn.addEventListener('click', () => el.glbInput.click());
-    el.glbInput.addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (file) handleGlbFile(file);
-      e.target.value = '';
-    });
-    el.resetModelBtn.addEventListener('click', () => setProceduralApple(false));
-
-    let dragDepth = 0;
-    window.addEventListener('dragenter', (e) => {
-      if (!e.dataTransfer || !e.dataTransfer.types.includes('Files')) return;
-      e.preventDefault();
-      dragDepth++;
-      el.dropOverlay.classList.remove('hidden');
-    });
-    window.addEventListener('dragover', (e) => {
-      if (!e.dataTransfer || !e.dataTransfer.types.includes('Files')) return;
-      e.preventDefault();
-    });
-    window.addEventListener('dragleave', () => {
-      dragDepth = Math.max(0, dragDepth - 1);
-      if (dragDepth === 0) el.dropOverlay.classList.add('hidden');
-    });
-    window.addEventListener('drop', (e) => {
-      e.preventDefault();
-      dragDepth = 0;
-      el.dropOverlay.classList.add('hidden');
-      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-      if (file) handleGlbFile(file);
-    });
 
     /* =========================================================
        15. BUCLE PRINCIPAL DE RENDERIZADO
@@ -1749,14 +1502,13 @@
       renderSnake(t, now);
       updateParticles(dt);
 
-      // Animación suave de la fruta (sea la manzana PBR o tu .glb importado)
+      // Animación suave de la manzana vóxel
       foodModelHolder.rotation.y = now * 0.0018;
       foodModelHolder.position.y = Math.sin(now * 0.004) * 0.09;
       foodRing.rotation.z = now * 0.0028;
       foodRing.scale.setScalar(1 + Math.sin(now * 0.006) * 0.12);
       stars.rotation.y = now * 0.00004;
 
-      // Cámara dinámica con sacudida al chocar
       shake = Math.max(0, shake - dt * 1.85);
       const sx = (Math.random() - 0.5) * shake * 0.65;
       const sz = (Math.random() - 0.5) * shake * 0.65;
@@ -1795,19 +1547,14 @@
       }
 
       best = loadHighScore();
-      setProceduralApple(true);
+      foodModelHolder.add(buildVoxelApple());
 
-      // Si existe una partida guardada, la mostramos en el tablero detrás del menú
       const saved = readSavedGame();
       if (saved) applySnapshotToBoard(saved);
       else resetGame();
 
       refreshMenuSaveUI();
       updateToolbarState();
-
-      // Auto-carga ./models/apple.glb si lo guardas en D:\GAMES\snake3d\models\apple.glb
-      loadFoodGLB(DEFAULT_GLB_PATH, 'apple.glb', true);
-
       animate();
     }
 
