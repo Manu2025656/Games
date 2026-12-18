@@ -923,58 +923,124 @@
 
     const food = { x: 0, z: 0 };
 
-    function buildVoxelApple() {
+function buildVoxelApple() {
       const apple = new THREE.Group();
+      const v = 0.115; // Tamaño de cada cubito vóxel
+      const geo = new THREE.BoxGeometry(v, v, v);
 
       const redMat = new THREE.MeshStandardMaterial({
         color: 0xe62020,
-        emissive: 0x3b0a12,
+        emissive: 0x450a0a,
         emissiveIntensity: 0.35,
-        roughness: 0.25,
-        metalness: 0.05,
+        roughness: 0.22,
+        metalness: 0.08,
       });
       const stemMat = new THREE.MeshStandardMaterial({
-        color: 0x8b4513,
-        roughness: 0.6,
+        color: 0x9c4f1a,
+        roughness: 0.45,
+        metalness: 0.05,
       });
       const leafMat = new THREE.MeshStandardMaterial({
-        color: 0x2ecc40,
-        emissive: 0x064e3b,
-        emissiveIntensity: 0.25,
-        roughness: 0.35,
+        color: 0x22c55e,
+        emissive: 0x052e16,
+        emissiveIntensity: 0.3,
+        roughness: 0.3,
       });
 
-      // Cuerpo escalonado estilo vóxel / pixel 3D
+      const addVoxel = (x, y, z, mat) => {
+        const m = new THREE.Mesh(geo, mat);
+        m.position.set(x * v, (y + 1.8) * v, z * v);
+        m.castShadow = true;
+        m.receiveShadow = true;
+        apple.add(m);
+      };
+
+      // Cuerpo vóxel escalonado (7x6x7) con silueta redondeada y hueco superior
       const layers = [
-        { size: [0.54, 0.14, 0.54], y: 0.22 },
-        { size: [0.76, 0.44, 0.76], y: 0.50 },
-        { size: [0.64, 0.14, 0.64], y: 0.78 },
+        // y = 0 (base)
+        [
+          '.......',
+          '..###..',
+          '.#####.',
+          '.#####.',
+          '.#####.',
+          '..###..',
+          '.......',
+        ],
+        // y = 1
+        [
+          '..###..',
+          '.#####.',
+          '#######',
+          '#######',
+          '#######',
+          '.#####.',
+          '..###..',
+        ],
+        // y = 2 (centro)
+        [
+          '..###..',
+          '.#####.',
+          '#######',
+          '#######',
+          '#######',
+          '.#####.',
+          '..###..',
+        ],
+        // y = 3 (centro alto)
+        [
+          '..###..',
+          '.#####.',
+          '#######',
+          '#######',
+          '#######',
+          '.#####.',
+          '..###..',
+        ],
+        // y = 4 (hombros)
+        [
+          '..###..',
+          '.#####.',
+          '###.###',
+          '###.###',
+          '###.###',
+          '.#####.',
+          '..###..',
+        ],
+        // y = 5 (borde superior con hendidura)
+        [
+          '.......',
+          '..###..',
+          '.##.##.',
+          '.#...#.',
+          '.##.##.',
+          '..###..',
+          '.......',
+        ],
       ];
-      layers.forEach((l) => {
-        const mesh = new THREE.Mesh(new THREE.BoxGeometry(...l.size), redMat);
-        mesh.position.y = l.y;
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
-        apple.add(mesh);
+
+      // Dibujar el cuerpo rojo
+      layers.forEach((grid, y) => {
+        grid.forEach((row, rz) => {
+          for (let rx = 0; rx < row.length; rx++) {
+            if (row[rx] === '#') {
+              addVoxel(rx - 3, y, rz - 3, redMat);
+            }
+          }
+        });
       });
 
-      // Tallo marrón en 2 cubos
-      const stem1 = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.18, 0.10), stemMat);
-      stem1.position.set(0.02, 0.90, 0);
-      stem1.castShadow = true;
-      const stem2 = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.10, 0.10), stemMat);
-      stem2.position.set(0.10, 1.00, 0);
-      stem2.castShadow = true;
-      apple.add(stem1, stem2);
+      // Tallo marrón escalonado saliendo del centro (como en la referencia)
+      addVoxel(0, 4.5, 0, stemMat);
+      addVoxel(0, 5.5, 0, stemMat);
+      addVoxel(0.2, 6.5, 0, stemMat);
+      addVoxel(1.1, 7.2, 0, stemMat);
 
-      // Hojita verde en 2 cubos
-      const leaf1 = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.10, 0.10), leafMat);
-      leaf1.position.set(-0.12, 0.92, 0);
-      leaf1.castShadow = true;
-      const leaf2 = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.10, 0.10), leafMat);
-      leaf2.position.set(-0.22, 0.99, 0);
-      leaf2.castShadow = true;
-      apple.add(leaf1, leaf2);
+      // Hoja verde escalonada hacia la izquierda
+      addVoxel(-1, 5.9, 0, leafMat);
+      addVoxel(-1, 6.9, 0, leafMat);
+      addVoxel(-2, 6.9, 0, leafMat);
+      addVoxel(-2, 7.8, 0, leafMat);
 
       return apple;
     }
